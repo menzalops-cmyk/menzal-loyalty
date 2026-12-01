@@ -29,7 +29,7 @@ const BUB=[
  [27.6,30,'أختي','يا حظك! كل شي جاهز'],
 ];
 // notifications: [start,end,title,body]
-const NOTI=[[22.9,25.4,'منزال','تم تأكيد حجزك ✅'],[25.9,28.4,'منزال','نقاطك زادت 🎁']];
+const NOTI=[[22.9,25.4,'منزال','تم تأكيد حجزك ✅'],[25.9,28.4,'منزال','لك رصيد مكافأة في حجزك القادم 🎁']];
 const CAPTION='لما تكونين أنتِ اللي تنظّمين طلعة العايلة :';
 
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,seg=(t,a,b)=>cl((t-a)/(b-a));
@@ -68,7 +68,7 @@ function noti(n,t){
   const L=IM.logo;x.fillStyle='#fff';rr(330,-58,116,116,26);x.fill();
   const ls=Math.min(100/L.width,100/L.height);x.drawImage(L,388-L.width*ls/2,-L.height*ls/2,L.width*ls,L.height*ls);
   x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#fff';
-  x.font='900 44px Cairo';x.fillText(title,300,-30);x.font='700 46px Cairo';x.fillText(body,300,32);
+  x.font='900 44px Cairo';x.fillText(title,300,-30);let fs=46;x.font=`700 ${fs}px Cairo`;while(x.measureText(body).width>700&&fs>30){fs-=2;x.font=`700 ${fs}px Cairo`;}x.fillText(body,300,32);
   x.font='700 30px Cairo';x.textAlign='left';x.fillStyle='#aaa';x.direction='ltr';x.fillText('now',-440,-36);
   x.restore();
 }
