@@ -87,6 +87,19 @@ function render(t){
   const L=IM.logo;x.globalAlpha=.85;const ls=150/L.width;x.drawImage(L,W-190,H-170,L.width*ls,L.height*ls);x.globalAlpha=1;
 }
 window.render=render;window.DUR=DUR;
+
+// fix shot 9: replace the stray CJK text on the phone screen with "تم الحجز"
+function patchS09(){
+  const img=IM.s09;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');
+  g.drawImage(img,0,0);
+  g.save();g.translate(870,796);g.rotate(0.1);
+  g.fillStyle='rgb(222,179,131)';g.beginPath();g.roundRect(-60,-50,120,100,8);g.fill();
+  // soft edge
+  g.globalAlpha=.5;g.beginPath();g.roundRect(-63,-53,126,106,10);g.fill();g.globalAlpha=1;
+  g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8a2637';
+  g.font='900 40px Cairo';g.fillText('تم',0,-20);g.fillText('الحجز',0,24);
+  g.restore();IM.s09=cv;
+}
 window.ready=Promise.all([document.fonts.load('900 40px Cairo'),document.fonts.load('700 40px Cairo'),
- ...['s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','logo'].map(id=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IM[id]=i;r()};i.onerror=j;i.src=id==='logo'?'logo_s.png':'img/'+id+'.png';}))]);
+ ...['s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','logo'].map(id=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IM[id]=i;r()};i.onerror=j;i.src=id==='logo'?'logo_s.png':'img/'+id+'.png';}))]).then(patchS09);
 </script></body></html>
