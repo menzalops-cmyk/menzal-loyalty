@@ -72,7 +72,7 @@ function noti(n,t){
   const y=lerp(-160,150,ease(kin))-lerp(0,320,ease(kout));
   x.save();x.translate(540,y);x.fillStyle='rgba(28,28,30,.93)';rr(-480,-90,960,180,46);x.fill();
   if(icon==='cal')calIcon();
-  else{x.fillStyle='#fff';rr(330,-58,116,116,26);x.fill();const L=IM.mark;const ls=Math.min(100/L.width,80/L.height);x.drawImage(L,388-L.width*ls/2,-L.height*ls/2,L.width*ls,L.height*ls);}
+  else{x.fillStyle='#fff';rr(330,-58,116,116,26);x.fill();const L=IM.mark;const ls=Math.min(104/L.width,96/L.height);x.drawImage(L,388-L.width*ls/2,-L.height*ls/2,L.width*ls,L.height*ls);}
   x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#fff';
   x.font='900 44px Cairo';x.fillText(title,300,-30);let fs=46;x.font=`700 ${fs}px Cairo`;while(x.measureText(body).width>700&&fs>30){fs-=2;x.font=`700 ${fs}px Cairo`;}x.fillText(body,300,32);
   x.font='700 30px Cairo';x.textAlign='left';x.fillStyle='#aaa';x.direction='ltr';x.fillText('now',-440,-36);
@@ -85,7 +85,7 @@ function endCard(t){
   x.fillStyle=BG;x.fillRect(0,0,W,H);
   // soft teal circles for depth
   x.globalAlpha=.06;x.fillStyle=TEAL;x.beginPath();x.arc(940,260,320,0,7);x.fill();x.beginPath();x.arc(120,1700,360,0,7);x.fill();x.globalAlpha=1;
-  const L=IM.lockup;const lk=backOut(seg(t,a,a+.5));x.save();x.translate(540,720);x.scale(lk,lk);const lw=860,lh=lw*L.height/L.width;x.drawImage(L,-lw/2,-lh/2,lw,lh);x.restore();
+  const L=IM.lockup;const lk=backOut(seg(t,a,a+.5));x.save();x.translate(540,700);x.scale(lk,lk);const lw=720,lh=lw*L.height/L.width;x.drawImage(L,-lw/2,-lh/2,lw,lh);x.restore();
   x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
   const k2=seg(t,a+.5,a+.9);x.globalAlpha=k2;x.fillStyle=TEAL;x.font='900 84px Cairo';x.fillText('وحدتك جاهزة',540,1040+(1-k2)*30);x.fillText('قبل دخول الضيف',540,1150+(1-k2)*30);
   const k3=backOut(seg(t,a+1.0,a+1.4));x.globalAlpha=1;x.translate(540,1360);x.scale(k3,k3);
@@ -100,10 +100,10 @@ function render(t){
   NOTI.forEach(n=>noti(n,t));
   caption();
   // Menzal Clean watermark
-  const L=IM.lockup;const lw=230,lh=lw*L.height/L.width;x.fillStyle='rgba(245,249,250,.85)';rr(W-lw-60,H-lh-70,lw+30,lh+24,18);x.fill();x.drawImage(L,W-lw-45,H-lh-58,lw,lh);
+  const L=IM.lockup;const lw=190,lh=lw*L.height/L.width;x.fillStyle='rgba(245,249,250,.85)';rr(W-lw-60,H-lh-70,lw+30,lh+24,18);x.fill();x.drawImage(L,W-lw-45,H-lh-58,lw,lh);
 }
 window.render=render;window.DUR=DUR;
 window.ready=Promise.all([document.fonts.load('900 40px Cairo'),document.fonts.load('700 40px Cairo'),
  ...['s01','s02','s03','s04','s05','s06','s07','s08','s09','lockup','mark'].map(id=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IM[id]=i;r()};i.onerror=j;
-   i.src=id==='lockup'?'mc_lockup.png':id==='mark'?'mc_mark.png':'img/'+id+'.png';}))]);
+   i.src=(id==='lockup'||id==='mark')?'mc_logo.png':'img/'+id+'.png';}))]);
 </script></body></html>
