@@ -99,8 +99,6 @@ function render(t){
   BUB.filter(b=>t>=b[0]&&t<=b[1]).forEach((b,i)=>bubble(b,t,i));
   NOTI.forEach(n=>noti(n,t));
   caption();
-  // Menzal Clean watermark
-  const L=IM.lockup;const lw=190,lh=lw*L.height/L.width;x.fillStyle='rgba(245,249,250,.85)';rr(W-lw-60,H-lh-70,lw+30,lh+24,18);x.fill();x.drawImage(L,W-lw-45,H-lh-58,lw,lh);
 }
 window.render=render;window.DUR=DUR;
 window.ready=Promise.all([document.fonts.load('900 40px Cairo'),document.fonts.load('700 40px Cairo'),
