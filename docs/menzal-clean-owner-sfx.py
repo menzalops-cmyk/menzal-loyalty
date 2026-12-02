@@ -43,57 +43,56 @@ def slide(f0, f1, d, gain=.35, at=0):
     s = tone(lambda t: f0 * (f1 / f0) ** (t / d), d, r=.08) * (1 + .3*np.sin(2*np.pi*6*t_(d)))
     place(s, at, gain)
 
-# ---- 0-3s: dreamy pad + coins sparkle + "new booking" ding
+# ---- 0-3s: dreamy pad + booking ding + coin sparkles
 pad_t = t_(3.2)
 pad = sum(np.sin(2*np.pi*f*pad_t) for f in (261.6, 329.6, 392.0, 523.3)) / 4
 place(pad * env(len(pad_t), .6, 1.0) * .16, 0)
 place(ding(), 0.5, .55)
 for i in range(8):
     place(bell(1975 + (i % 4) * 160, .35), 0.9 + i * .22, .2, pan=(.4 if i % 2 else -.4))
-# ---- cuts: whooshes
-for at in [2.85, 6.85, 9.85, 12.85, 15.85, 22.25, 25.25]:
+for at in [2.85, 5.85, 8.85, 11.85, 14.85, 17.85, 20.85, 23.85, 27.35]:
     place(whoosh(), at, .9)
-# ---- 3s: shock at the messy room (record-scratch-ish + low hit)
+# ---- 3s: shock at the messy unit
 slide(900, 200, .35, .3, at=3.0)
 hit_t = t_(.6); place(np.sin(2*np.pi*70*hit_t*np.exp(-hit_t*2)) * np.exp(-hit_t*5), 3.05, .7)
-# ---- 7-10s: frantic cleaning: vacuum hum, spray psst, scrubbing
+# ---- 6-9s: frantic cleaning (vacuum, spray, scrubbing)
 vt = t_(3.0); vac = (np.sin(2*np.pi*110*vt) + .5*np.sin(2*np.pi*220*vt)) * .5 + noise(3.0, lo=500, hi=4000) * .4
-place(vac * env(len(vt), .15, .3) * (0.8 + .2*np.sin(2*np.pi*3*vt)), 7.0, .22)
+place(vac * env(len(vt), .15, .3) * (0.8 + .2*np.sin(2*np.pi*3*vt)), 6.0, .22)
 for k in range(5):
-    place(noise(.22, lo=3000) * env(int(.22*SR), .005, .15), 7.2 + k * .55, .35, pan=(.5 if k % 2 else -.5))
+    place(noise(.22, lo=3000) * env(int(.22*SR), .005, .15), 6.2 + k * .55, .35, pan=(.5 if k % 2 else -.5))
 for k in range(int(3 / .12)):
-    place(noise(.06, lo=1500, hi=6000) * env(int(.06*SR), .005, .04), 7.05 + k * .12, .18)
-# ---- bubbles: pop + notification ding
-for at in [3.5, 10.3, 13.3, 16.4, 19.0, 27.6]:
-    place(ding(), at, .55); place(pop(), at, .5)
-# ---- 10s: forced smile -> boing
-boing(10.0, .5); slide(700, 1600, .3, .18, at=10.6)
-# ---- 13s: discovery under the bed -> suspense sting
+    place(noise(.06, lo=1500, hi=6000) * env(int(.06*SR), .005, .04), 6.05 + k * .12, .18)
+# ---- guest bubbles
+for at in [3.4, 9.3, 12.3, 25.7]:
+    place(ding(), at, .5); place(pop(), at, .5)
+# ---- 9s: forced smile -> boing
+boing(9.0, .5); slide(700, 1600, .3, .18, at=9.6)
+# ---- 12s: discovery under the bed -> sting
 for i, f in enumerate([311, 330, 349]):
-    place(tone(f, .5, 'saw', r=.2) * .3, 13.05 + i * .12, .25)
-# ---- 16s: collapse into laundry -> sad trombone + soft thud
-place(noise(.4, hi=600) * np.exp(-t_(.4)*10), 16.0, .6)
+    place(tone(f, .5, 'saw', r=.2) * .3, 12.05 + i * .12, .25)
+# ---- 15s: collapse -> thud + sad trombone
+place(noise(.4, hi=600) * np.exp(-t_(.4)*10), 15.0, .6)
 for k, (f0, f1) in enumerate([(392, 370), (370, 349), (349, 330), (330, 260)]):
-    slide(f0, f1, .35 if k < 3 else .9, .22, at=16.1 + k * .38)
-# ---- 19s: door knock + suspense rise
-for k in range(3):
-    kn = noise(.07, hi=900) * np.exp(-t_(.07)*60); place(kn, 18.6 + k * .2, .9)
-slide(120, 300, 1.5, .18, at=19.0)
-# ---- 20.6s: reveal as "cleaning staff" -> impact + squeaky spray
-hit_t = t_(.8); place(np.sin(2*np.pi*55*hit_t*np.exp(-hit_t*2)) * np.exp(-hit_t*4), 20.6, .9)
-place(noise(.25, lo=3000) * env(int(.25*SR), .005, .15), 21.0, .35)
-slide(900, 1400, .15, .2, at=21.3)
-# ---- 22.9s: subscription confirmed -> success arpeggio
+    slide(f0, f1, .35 if k < 3 else .9, .22, at=15.1 + k * .38)
+# ---- 18.6s: subscription confirmed -> success arpeggio
+place(ding(), 18.6, .45)
 for i, f in enumerate([523.3, 659.3, 784.0, 1046.5]):
-    place(bell(f, .9), 22.9 + i * .09, .45)
-# ---- 25.9s: unit ready -> sparkle shimmer
-for i in range(8):
-    place(bell(2093 + i * 110, .4), 25.9 + i * .05, .22, pan=(.4 if i % 2 else -.4))
-# ---- 25.4-30s: warm pad + final sparkle
-pad_t = t_(4.6); pad = sum(np.sin(2*np.pi*f*pad_t) for f in (349.2, 440.0, 523.3, 698.5)) / 4
-place(pad * env(len(pad_t), .8, 1.2) * .14, 25.4)
-for i, at in enumerate([28.2, 28.6, 29.0]):
-    place(bell([2349, 2637, 3136][i], .8), at, .18)
+    place(bell(f, .9), 18.75 + i * .09, .45)
+# ---- 21s: worker at the door -> knock, notification, cart rolling
+for k in range(3):
+    place(noise(.07, hi=900) * np.exp(-t_(.07)*60), 21.0 + k * .2, .9)
+place(ding(), 21.4, .45)
+rt_ = t_(1.6); place((noise(1.6, hi=300) * (0.6 + .4*np.sin(2*np.pi*9*rt_))) * env(len(rt_), .2, .4), 21.8, .35)
+# ---- 24.2s: unit cleaned -> sparkle shimmer
+place(ding(), 24.2, .45)
+for i in range(10):
+    place(bell(2093 + i * 110, .4), 24.4 + i * .06, .22, pan=(.4 if i % 2 else -.4))
+# ---- 27.5-30s: end card -> warm pad + chime
+pad_t = t_(2.5); pad = sum(np.sin(2*np.pi*f*pad_t) for f in (349.2, 440.0, 523.3, 698.5)) / 4
+place(pad * env(len(pad_t), .3, .8) * .16, 27.5)
+for i, f in enumerate([784.0, 1046.5, 1318.5]):
+    place(bell(f, 1.0), 27.6 + i * .12, .35)
+place(pop(), 28.5, .5)
 
 # ---- soft room tone under everything (like the original's quiet ambience)
 rt = noise(DUR, hi=900) ; rt = rt/np.abs(rt).max()

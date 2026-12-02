@@ -2,34 +2,37 @@
 <style>@font-face{font-family:Cairo;src:url(font2.ttf);font-weight:900}@font-face{font-family:Cairo;src:url(font1.ttf);font-weight:700}body{margin:0;background:#000}</style>
 </head><body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
+// Menzal Clean identity
+const TEAL='#173b3c',TEAL2='#2f6566',BG='#f5f9fa',YEL='#f5c04a',LINE='#d6e4e6';
 const W=1080,H=1920,c=document.getElementById('c'),x=c.getContext('2d');
-const BR='#8a2637';
 const DUR=30;
 // shots: [start,end,img,zoomFrom,zoomTo,panX,panY,fx]
 const SHOTS=[
  [0,3,'s01',1.00,1.08,0,0],
- [3,7,'s02',1.05,1.12,0,0,'shake'],
- [7,10,'s03',1.00,1.10,0,-0.02],
- [10,13,'s04',1.00,1.25,0,0,'punch'],
- [13,16,'s05',1.04,1.12,0,0,'twitch'],
- [16,19,'s06',1.00,1.08,0,0],
- [19,20.6,'s07',1.00,1.06,0,0],
- [20.6,22.4,'s08',1.10,1.00,0,0,'pop'],
- [22.4,25.4,'s09',1.00,1.08,0,0],
- [25.4,30,'s10',1.00,1.10,0,0],
+ [3,6,'s02',1.05,1.12,0,0,'shake'],
+ [6,9,'s03',1.03,1.10,0,0,'shake'],
+ [9,12,'s04',1.00,1.25,0,0,'punch'],
+ [12,15,'s05',1.04,1.12,0,0,'twitch'],
+ [15,18,'s06',1.00,1.08,0,0],
+ [18,21,'s07',1.00,1.07,0,0],
+ [21,24,'s08',1.06,1.00,0,0],
+ [24,27.5,'s09',1.00,1.08,0,0],
+ [27.5,30,'END'],
 ];
 // bubbles: [start,end,who,text]
 const BUB=[
- [3.5,7,'الضيف','أنا بالطريق، أوصل الساعة ٤ 🙂'],
- [10.3,13,'الضيف','ممكن أدخل بدري شوي؟'],
- [13.3,16,'الضيف','فيه مناشف زيادة؟'],
- [16.4,19,'الضيف','وصلت، أنا عند الباب 🚪'],
- [19.0,20.6,'الضيف','ممكن أكلم مسؤول النظافة؟'],
- [27.6,30,'مالك ثاني','يا حظك! وحدتك دايم جاهزة'],
+ [3.4,6,'الضيف','أنا بالطريق، أوصل الساعة ٤ 🙂'],
+ [9.3,12,'الضيف','ممكن أدخل بدري شوي؟'],
+ [12.3,15,'الضيف','فيه مناشف زيادة؟'],
+ [25.7,27.5,'الضيف','الشقة نظيفة مرة 😍'],
 ];
-// notifications: [start,end,title,body]
-const NOTI=[[0.5,2.9,'منزال','حجز جديد 🎉'],[22.9,25.4,'منزال كلين','تم تفعيل اشتراكك ✅'],[25.9,28.4,'منزال كلين','وحدتك جاهزة قبل دخول الضيف ✨']];
-const CAPTION='لما تكون مالك شقة تأجير يومي وأنت فريق النظافة :';
+// notifications: [start,end,title,body,icon]  icon: 'cal' = owner's own booking app (no Menzal branding), 'mc' = Menzal Clean
+const NOTI=[
+ [0.5,2.9,'حجز جديد 🎉','دخول الضيف الساعة ٤:٠٠','cal'],
+ [18.6,21,'منزال كلين','تم تفعيل اشتراكك ✅','mc'],
+ [21.4,23.9,'منزال كلين','العامل وصل وحدتك 🧹','mc'],
+ [24.2,27.4,'منزال كلين','تم تنظيف وحدتك ✨ جاهزة قبل دخول الضيف','mc'],
+];
 
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,seg=(t,a,b)=>cl((t-a)/(b-a));
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
@@ -42,75 +45,65 @@ function drawShot(s,t){
   if(fx==='shake'){ox=Math.sin(t*47)*8;oy=Math.cos(t*39)*6;}
   if(fx==='punch'){const p=seg(t,a,a+.25);z=lerp(1.0,1.18,backOut(p))+0.07*k;}
   if(fx==='twitch'){if(Math.sin(t*9)>0.85){ox=Math.sin(t*90)*10;}}
-  if(fx==='pop'){z=lerp(1.12,1.0,backOut(seg(t,a,a+.3)));}
   const sc=Math.max(W/img.width,H/img.height)*z;const w=img.width*sc,h=img.height*sc;
   x.drawImage(img,(W-w)/2+ox+px*W,(H-h)/2+oy+py*H,w,h);
 }
-function bubble(b,t,stackIdx){
+function bubble(b,t,i){
   const [a,e,who,txt]=b;const k=seg(t,a,a+.22);if(k<=0||t>e)return;
-  const y=360+stackIdx*190;
+  const y=380+i*190;
   x.save();x.translate(540,y);const s=backOut(k);x.scale(s,s);x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  x.font='900 64px Cairo';const w=x.measureText(txt).width+90;
-  x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=6;
+  x.font='900 62px Cairo';const w=x.measureText(txt).width+90;
+  x.shadowColor='rgba(23,59,60,.25)';x.shadowBlur=18;x.shadowOffsetY=6;
   x.fillStyle='#fff';rr(-w/2,-62,w,124,40);x.fill();
-  x.beginPath();x.moveTo(w/2-70,58);x.lineTo(w/2-30,58);x.lineTo(w/2-24,92);x.fill(); // tail
-  x.shadowColor='transparent';x.strokeStyle='#e9d7da';x.lineWidth=4;rr(-w/2,-62,w,124,40);x.stroke();
-  x.fillStyle=BR;x.fillText(txt,0,6);
-  x.font='900 34px Cairo';x.textAlign='right';x.fillStyle=BR;
+  x.beginPath();x.moveTo(w/2-70,58);x.lineTo(w/2-30,58);x.lineTo(w/2-24,92);x.fill();
+  x.shadowColor='transparent';x.strokeStyle=LINE;x.lineWidth=4;rr(-w/2,-62,w,124,40);x.stroke();
+  x.fillStyle=TEAL;x.fillText(txt,0,6);
+  x.font='900 34px Cairo';x.textAlign='right';x.fillStyle=TEAL2;
   x.lineWidth=8;x.strokeStyle='#fff';x.strokeText(who,w/2-10,-86);x.fillText(who,w/2-10,-86);
   x.restore();
 }
+function calIcon(){ // generic booking/calendar icon, deliberately unbranded
+  x.fillStyle='#4a7bd0';rr(330,-58,116,116,26);x.fill();
+  x.fillStyle='#fff';rr(352,-30,72,64,10);x.fill();x.fillStyle='#e05a4f';rr(352,-30,72,18,[10,10,0,0]);x.fill();
+  x.fillStyle='#4a7bd0';for(let r=0;r<2;r++)for(let q=0;q<3;q++){x.fillRect(360+q*22,-4+r*18,12,10);}
+}
 function noti(n,t){
-  const [a,e,title,body]=n;if(t<a||t>e)return;const kin=seg(t,a,a+.35),kout=seg(t,e-.3,e);
+  const [a,e,title,body,icon]=n;if(t<a||t>e)return;const kin=seg(t,a,a+.35),kout=seg(t,e-.3,e);
   const y=lerp(-160,150,ease(kin))-lerp(0,320,ease(kout));
-  x.save();x.translate(540,y);x.fillStyle='rgba(28,28,30,.92)';rr(-480,-90,960,180,46);x.fill();
-  const L=IM.logo;x.fillStyle='#fff';rr(330,-58,116,116,26);x.fill();
-  const ls=Math.min(100/L.width,100/L.height);x.drawImage(L,388-L.width*ls/2,-L.height*ls/2,L.width*ls,L.height*ls);
+  x.save();x.translate(540,y);x.fillStyle='rgba(28,28,30,.93)';rr(-480,-90,960,180,46);x.fill();
+  if(icon==='cal')calIcon();
+  else{x.fillStyle='#fff';rr(330,-58,116,116,26);x.fill();const L=IM.mark;const ls=Math.min(100/L.width,80/L.height);x.drawImage(L,388-L.width*ls/2,-L.height*ls/2,L.width*ls,L.height*ls);}
   x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#fff';
   x.font='900 44px Cairo';x.fillText(title,300,-30);let fs=46;x.font=`700 ${fs}px Cairo`;while(x.measureText(body).width>700&&fs>30){fs-=2;x.font=`700 ${fs}px Cairo`;}x.fillText(body,300,32);
   x.font='700 30px Cairo';x.textAlign='left';x.fillStyle='#aaa';x.direction='ltr';x.fillText('now',-440,-36);
   x.restore();
 }
 function caption(){x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.font='900 46px Cairo';x.lineJoin='round';x.lineWidth=12;x.strokeStyle='#000';x.fillStyle='#fff';
-  const lines=['لما تكون مالك شقة تأجير يومي','وأنت فريق النظافة :'];lines.forEach((ln,i)=>{const y=1200+i*62;x.strokeText(ln,540,y);x.fillText(ln,540,y);});x.restore();}
+  ['لما تكون مالك شقة تأجير يومي','وأنت فريق النظافة :'].forEach((ln,i)=>{const y=1200+i*62;x.strokeText(ln,540,y);x.fillText(ln,540,y);});x.restore();}
+function endCard(t){
+  const a=27.5;const k=seg(t,a,a+.35);
+  x.fillStyle=BG;x.fillRect(0,0,W,H);
+  // soft teal circles for depth
+  x.globalAlpha=.06;x.fillStyle=TEAL;x.beginPath();x.arc(940,260,320,0,7);x.fill();x.beginPath();x.arc(120,1700,360,0,7);x.fill();x.globalAlpha=1;
+  const L=IM.lockup;const lk=backOut(seg(t,a,a+.5));x.save();x.translate(540,720);x.scale(lk,lk);const lw=860,lh=lw*L.height/L.width;x.drawImage(L,-lw/2,-lh/2,lw,lh);x.restore();
+  x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  const k2=seg(t,a+.5,a+.9);x.globalAlpha=k2;x.fillStyle=TEAL;x.font='900 84px Cairo';x.fillText('وحدتك جاهزة',540,1040+(1-k2)*30);x.fillText('قبل دخول الضيف',540,1150+(1-k2)*30);
+  const k3=backOut(seg(t,a+1.0,a+1.4));x.globalAlpha=1;x.translate(540,1360);x.scale(k3,k3);
+  x.fillStyle=YEL;rr(-260,-70,520,140,70);x.fill();x.fillStyle=TEAL;x.font='900 64px Cairo';x.fillText('اشترك الآن',0,6);x.restore();
+}
 function render(t){
-  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
-  const s=SHOTS.find(s=>t>=s[0]&&t<s[1])||SHOTS[SHOTS.length-1];drawShot(s,t);
-  // stack bubbles that overlap in time
-  const act=BUB.filter(b=>t>=b[0]&&t<=b[1]);act.forEach((b,i)=>bubble(b,t,i));
-  NOTI.forEach(n=>noti(n,t));callout(t);
+  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const s=SHOTS.find(s=>t>=s[0]&&t<s[1])||SHOTS[SHOTS.length-1];
+  if(s[2]==='END'){endCard(t);return;}
+  drawShot(s,t);
+  BUB.filter(b=>t>=b[0]&&t<=b[1]).forEach((b,i)=>bubble(b,t,i));
+  NOTI.forEach(n=>noti(n,t));
   caption();
-  // tiny watermark
-  const L=IM.logo;x.globalAlpha=.85;const ls=150/L.width;x.drawImage(L,W-190,H-170,L.width*ls,L.height*ls);x.globalAlpha=1;
+  // Menzal Clean watermark
+  const L=IM.lockup;const lw=230,lh=lw*L.height/L.width;x.fillStyle='rgba(245,249,250,.85)';rr(W-lw-60,H-lh-70,lw+30,lh+24,18);x.fill();x.drawImage(L,W-lw-45,H-lh-58,lw,lh);
 }
 window.render=render;window.DUR=DUR;
-
-// fix shot 9: replace the stray CJK text on the phone screen with "تم الحجز"
-function patchS09(){
-  const img=IM.s09;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');
-  g.drawImage(img,0,0);
-  g.save();g.translate(870,796);g.rotate(0.1);
-  g.fillStyle='rgb(222,179,131)';g.beginPath();g.roundRect(-60,-50,120,100,8);g.fill();
-  // soft edge
-  g.globalAlpha=.5;g.beginPath();g.roundRect(-63,-53,126,106,10);g.fill();g.globalAlpha=1;
-  g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8a2637';
-  g.font='900 40px Cairo';g.fillText('تم',0,-20);g.fillText('الحجز',0,24);
-  g.restore();IM.s09=cv;
-}
-
-// shot 8: write on the blank badge + a callout so the punchline reads at phone size
-window.patchShots=function(){
-  const img=IM.s08;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');
-  g.drawImage(img,0,0);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8a2637';
-  g.font='900 15px Cairo';g.fillText('مسؤول',607,538);g.fillText('النظافة',607,555);IM.s08=cv;
-};
-function callout(t){
-  const a=20.85,e=22.4;if(t<a||t>e)return;const k=seg(t,a,a+.25);
-  x.save();x.translate(540,250);const s=backOut(k);x.scale(s,s);x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  x.font='900 66px Cairo';const txt='مسؤول النظافة 😅';const w=x.measureText(txt).width+90;
-  x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle=BR;rr(-w/2,-64,w,128,64);x.fill();
-  x.shadowColor='transparent';x.fillStyle='#fff';x.fillText(txt,0,6);x.restore();
-}
 window.ready=Promise.all([document.fonts.load('900 40px Cairo'),document.fonts.load('700 40px Cairo'),
- ...['s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','logo'].map(id=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IM[id]=i;r()};i.onerror=j;i.src=id==='logo'?'logo_s.png':'img/'+id+'.png';}))]).then(()=>{if(window.patchShots)patchShots();});
+ ...['s01','s02','s03','s04','s05','s06','s07','s08','s09','lockup','mark'].map(id=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IM[id]=i;r()};i.onerror=j;
+   i.src=id==='lockup'?'mc_lockup.png':id==='mark'?'mc_mark.png':'img/'+id+'.png';}))]);
 </script></body></html>
