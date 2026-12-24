@@ -1,12 +1,6 @@
 # نشر منزال على Render بنقرة واحدة (Blueprint)
 # Dashboard → New → Blueprint → اختر مستودع menzal-loyalty
-databases:
-  - name: menzal-db
-    databaseName: menzal
-    user: menzal
-    plan: free            # للتجربة. قاعدة Render المجانية تنتهي بعد 30 يومًا — رقّها إلى basic قبل الاستخدام الفعلي
-    region: frankfurt
-
+# قاعدة البيانات خارجية (Neon مجانًا للتجربة، أو Render Postgres المدفوعة للإطلاق): ضع رابطها في DATABASE_URL
 services:
   - type: web
     name: menzal-loyalty
@@ -20,9 +14,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: menzal-db
-          property: connectionString
+        sync: false         # رابط قاعدة PostgreSQL (مثل Neon) — يُدخل يدويًا من Environment في Render
       - key: APP_SECRET
         generateValue: true
       - key: BOOKING_WEBHOOK_SECRET
